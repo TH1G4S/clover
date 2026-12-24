@@ -1,4 +1,4 @@
-name: Compilar mod
+name: Compilar modpack
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -9,12 +9,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Compilar
+      - name: Compilar e montar o modpack
         run: |
-          unzip -q Clover_Bound_0.4_codigo.zip -d projeto
+          unzip -q Clover_Bound_0.5_codigo.zip -d projeto
           cd projeto
-          bash gradlew build -x test --no-daemon
+          bash gradlew build --no-daemon
+          mkdir -p pacote/overrides/mods
+          cp modrinth.index.json pacote/
+          cp build/libs/clover-bound-0.5.0-rewrite.jar pacote/overrides/mods/
+          cd pacote
+          zip -r ../Clover_Bound_0.5.mrpack .
       - uses: actions/upload-artifact@v4
         with:
-          name: clover-bound-pronto
-          path: projeto/build/libs/*.jar
+          name: clover-bound-modpack
+          path: projeto/Clover_Bound_0.5.mrpack
